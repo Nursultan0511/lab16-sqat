@@ -54,4 +54,3 @@ mvn -B test-compile org.pitest:pitest-maven:mutationCoverage
 ## Review
 
 `review-checklist.md`-ийн зургаан чиглэлээр PR review хийж, GitHub PR дээр inline сэтгэгдэл үлдээх ажлыг PR үүсгэж чаддаг орчноос гүйцэтгэнэ.
-test
