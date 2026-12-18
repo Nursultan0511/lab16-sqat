@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * ЭХЛЭЛИЙН тестүүд — ангиудын ДУНДААС авсан "аюулгүй" утгууд.
@@ -66,5 +68,38 @@ class TicketPricingTest {
     @DisplayName("finalPrice: 10 хүний бүлэг, энгийн өдөр 8500")
     void groupDiscountWeekday() {
         assertEquals(8500, tp.finalPrice(30, false, 10));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 0", "5, 0", "6, 5000", "17, 5000", "18, 10000",
+            "64, 10000", "65, 4000", "120, 4000"})
+    @DisplayName("basePrice: бүх хүчинтэй насны зааг зөв үнэ өгнө")
+    void basePriceAtBoundaries(int age, int expectedPrice) {
+        assertEquals(expectedPrice, tp.basePrice(age));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"-1", "121"})
+    @DisplayName("basePrice: хүчинтэй мужаас гаднах нас exception өгнө")
+    void basePriceOutsideValidRangeThrows(int age) {
+        assertThrows(IllegalArgumentException.class, () -> tp.basePrice(age));
+    }
+
+    @Test
+    @DisplayName("finalPrice: бүлгийн зааг 9 хүн дээр хөнгөлөлтгүй")
+    void groupOfNineGetsNoDiscount() {
+        assertEquals(10000, tp.finalPrice(30, false, 9));
+    }
+
+    @Test
+    @DisplayName("finalPrice: амралтын өдрийн нэмэгдэл яг 20 хувь")
+    void weekendMarkupIsTwentyPercent() {
+        assertEquals(12000, tp.finalPrice(30, true, 1));
+    }
+
+    @Test
+    @DisplayName("finalPrice: бүлгийн хөнгөлөлт weekend нэмэгдлийн дараа тооцогдоно")
+    void groupDiscountAppliesAfterWeekendMarkup() {
+        assertEquals(10200, tp.finalPrice(30, true, 10));
     }
 }
